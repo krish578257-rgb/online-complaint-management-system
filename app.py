@@ -23,11 +23,13 @@ csrf = CSRFProtect(app)
 def get_db_connection():
     return mysql.connector.connect(
         host=os.getenv("MYSQL_HOST"),
+        port=int(os.getenv("MYSQL_PORT", 4000)),
         user=os.getenv("MYSQL_USER"),
         password=os.getenv("MYSQL_PASSWORD"),
-        database=os.getenv("MYSQL_DATABASE")
+        database=os.getenv("MYSQL_DATABASE"),
+        ssl_verify_cert=True,
+        ssl_verify_identity=True
     )
-
 
 def send_otp_email(email, otp, purpose="registration"):
     msg = EmailMessage()
