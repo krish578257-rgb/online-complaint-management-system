@@ -221,7 +221,8 @@ def register():
 
             try:
                 send_otp_email(email, otp, "registration")
-            except Exception:
+            except Exception as error:
+                print("OTP EMAIL ERROR:", repr(error))
                 cursor.execute(
                     "DELETE FROM pending_registrations WHERE email = %s",
                     (email,)
