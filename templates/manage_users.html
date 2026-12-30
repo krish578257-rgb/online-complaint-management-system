@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Users | OCMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .users-overview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .user-stat-card {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .user-stat-label {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .user-stat-value {
+            display: block;
+            color: #172554;
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 10px;
+        }
+
+        .user-stat-description {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .users-table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .users-count {
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-profile-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-profile-avatar {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 11px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .user-profile-info strong {
+            display: block;
+            color: #172554;
+            font-size: 13px;
+        }
+
+        .user-profile-info small {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .user-email {
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .user-account-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ecfdf5;
+            color: #15803d;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .user-account-badge span {
+            width: 6px;
+            height: 6px;
+            background: #16a34a;
+            border-radius: 50%;
+        }
+
+        @media (max-width: 900px) {
+            .users-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .users-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-dashboard-body">
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-brand">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}" alt="OCMS">
+                <div>
+                    <h2>OCMS</h2>
+                    <p>ADMIN WORKSPACE</p>
+                </div>
+            </div>
+
+            <div class="admin-nav-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{{ url_for('all_complaints') }}">
+                    <span>▤</span> All Complaints
+                </a>
+
+                <a href="{{ url_for('manage_users') }}" class="active">
+                    <span>♙</span> Manage Users
+                </a>
+
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">
+                        {{ session['admin_name'][0]|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ session['admin_name'] }}</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('admin_logout') }}" class="admin-logout">
+                    <span>↪</span> Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div>
+                    <h1>Manage Users</h1>
+                    <p>View and monitor registered OCMS users.</p>
+                </div>
+
+                <div class="admin-topbar-right">
+                    <span class="admin-status-dot"></span>
+                    <span>System Active</span>
+                </div>
+
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="toast-container">
+
+                        {% for category, message in messages %}
+
+                            <div class="toast-message toast-{{ category }}">
+
+                                <div class="toast-icon">
+                                    {% if category == 'success' %}✓
+                                    {% elif category == 'error' or category == 'danger' %}!
+                                    {% elif category == 'warning' %}⚠
+                                    {% else %}i{% endif %}
+                                </div>
+
+                                <div class="toast-content">
+                                    <strong>
+                                        {% if category == 'success' %}Success
+                                        {% elif category == 'error' or category == 'danger' %}Error
+                                        {% elif category == 'warning' %}Warning
+                                        {% else %}Notification{% endif %}
+                                    </strong>
+
+                                    <p>{{ message }}</p>
+                                </div>
+
+                                <button type="button"
+                                        class="toast-close"
+                                        aria-label="Close notification"
+                                        onclick="this.parentElement.remove()">×</button>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="complaints-page-heading">
+
+                <div>
+                    <h2>User Management</h2>
+                    <p>Monitor all users registered on the platform.</p>
+                </div>
+
+                <div class="complaints-page-icon">♙</div>
+
+            </section>
+
+            <section class="users-overview">
+
+                <div class="user-stat-card">
+                    <span class="user-stat-label">Matching Users</span>
+                    <strong class="user-stat-value">{{ users|length }}</strong>
+                    <p class="user-stat-description">Users matching current filters</p>
+                </div>
+
+                <div class="user-stat-card">
+                    <span class="user-stat-label">Account Records</span>
+                    <strong class="user-stat-value">Users</strong>
+                    <p class="user-stat-description">Registered platform accounts</p>
+                </div>
+
+                <div class="user-stat-card">
+                    <span class="user-stat-label">User Management</span>
+                    <strong class="user-stat-value">Live</strong>
+                    <p class="user-stat-description">Account records available</p>
+                </div>
+
+            </section>
+
+            <section class="admin-complaints-card">
+
+                <div class="admin-complaints-card-heading users-table-heading">
+
+                    <div>
+                        <h3>Registered Users</h3>
+                        <p>Complete list of OCMS user accounts.</p>
+                    </div>
+
+                    <span class="users-count">
+                        {{ users|length }} USERS
+                    </span>
+
+                </div>
+
+                <!-- Search and Sort -->
+
+                <form method="GET"
+                      action="{{ url_for('manage_users') }}"
+                      class="admin-filter-form">
+
+                    <div class="admin-search-field">
+                        <label>Search Users</label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Search by ID, name or email..."
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div class="admin-filter-field">
+                        <label>Sort By</label>
+
+                        <select name="sort">
+
+                            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>
+                                Newest First
+                            </option>
+
+                            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>
+                                Oldest First
+                            </option>
+
+                            <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>
+                                Name (A-Z)
+                            </option>
+
+                            <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>
+                                Name (Z-A)
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="admin-filter-actions">
+
+                        <button type="submit" class="admin-search-btn">
+                            Apply
+                        </button>
+
+                        <a href="{{ url_for('manage_users') }}"
+                           class="admin-clear-btn">
+                            Clear
+                        </a>
+
+                    </div>
+
+                </form>
+
+                {% if users %}
+
+                    <div class="admin-table-container">
+
+                        <table class="admin-complaints-table">
+
+                            <thead>
+                                <tr>
+                                    <th>USER ID</th>
+                                    <th>USER DETAILS</th>
+                                    <th>EMAIL ADDRESS</th>
+                                    <th>ACCOUNT STATUS</th>
+<th>REGISTERED ON</th>
+<th>ACTION</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for user in users %}
+
+                                <tr>
+
+                                    <td>
+                                        <span class="complaint-id">
+                                            #{{ user.user_id }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="user-profile-cell">
+
+                                            <div class="user-profile-avatar">
+                                                {{ user.name[0]|upper }}
+                                            </div>
+
+                                            <div class="user-profile-info">
+                                                <strong>
+    <a href="{{ url_for('user_details', user_id=user.user_id) }}"
+       style="color: inherit; text-decoration: none;">
+        {{ user.name }}
+    </a>
+</strong>
+                                                <small>Registered User</small>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="user-email">
+                                            {{ user.email }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+    {% if user.account_status == 'Blocked' %}
+        <span class="user-account-badge"
+              style="background:#fef2f2;color:#dc2626;">
+            <span style="background:#dc2626;"></span>
+            Blocked
+        </span>
+    {% else %}
+        <span class="user-account-badge">
+            <span></span>
+            Active
+        </span>
+    {% endif %}
+</td>
+
+                                    <td>
+                                        <span class="complaint-date">
+                                            {{ user.created_at }}
+                                        </span>
+                                    </td>
+                                    <td>
+    <form method="POST"
+          action="{{ url_for('toggle_user_status', user_id=user.user_id) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        {% if user.account_status == 'Blocked' %}
+
+            <button type="submit"
+                    class="admin-search-btn"
+                    style="background:#16a34a;">
+                Unblock
+            </button>
+
+        {% else %}
+
+            <button type="submit"
+                    class="admin-search-btn"
+                    style="background:#dc2626;">
+                Block
+            </button>
+
+        {% endif %}
+
+    </form>
+</td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="admin-empty-state">
+
+                        <div class="admin-empty-icon">♙</div>
+
+                        <h3>No registered users found</h3>
+
+                        <p>
+                            Try changing your search or clearing the filters.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <div class="admin-back-link">
+                <a href="{{ url_for('admin_dashboard') }}">
+                    ← Back to Dashboard
+                </a>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+
+            setTimeout(() => {
+
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+
+            }, 4000);
+
+        });
+    </script>
+
+</body>
+</html>

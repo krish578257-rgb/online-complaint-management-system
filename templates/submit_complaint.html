@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Submit Complaint | OCMS</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="icon" type="image/png"
+    href="{{ url_for('static', filename='images/favicon.png') }}">
+</head>
+
+<body class="complaint-form-page">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container">
+
+                {% for category, message in messages %}
+                    <div class="toast-message toast-{{ category }}">
+
+                        <div class="toast-icon">
+                            {% if category == 'success' %}✓
+                            {% elif category == 'error' or category == 'danger' %}!
+                            {% elif category == 'warning' %}⚠
+                            {% else %}i{% endif %}
+                        </div>
+
+                        <div class="toast-content">
+                            <strong>
+                                {% if category == 'success' %}Success
+                                {% elif category == 'error' or category == 'danger' %}Error
+                                {% elif category == 'warning' %}Warning
+                                {% else %}Notification{% endif %}
+                            </strong>
+
+                            <p>{{ message }}</p>
+                        </div>
+
+                        <button type="button"
+                                class="toast-close"
+                                aria-label="Close notification"
+                                onclick="this.parentElement.remove()">×</button>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="complaint-form-layout">
+
+        <aside class="complaint-info-panel">
+
+            <a href="{{ url_for('dashboard') }}" class="form-logo">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}"
+                     alt="OCMS Logo">
+            </a>
+
+            <div class="form-info-content">
+
+                <span class="form-eyebrow">WE ARE HERE TO HELP</span>
+
+                <h1>Every concern deserves a solution.</h1>
+
+                <p>
+                    Share your concern with us. Our team will review
+                    your complaint and work towards resolving it.
+                </p>
+
+                <div class="form-info-points">
+
+                    <div class="info-point">
+                        <span>01</span>
+                        <div>
+                            <strong>Submit your complaint</strong>
+                            <small>Tell us what happened.</small>
+                        </div>
+                    </div>
+
+                    <div class="info-point">
+                        <span>02</span>
+                        <div>
+                            <strong>Track your progress</strong>
+                            <small>Stay updated on its status.</small>
+                        </div>
+                    </div>
+
+                    <div class="info-point">
+                        <span>03</span>
+                        <div>
+                            <strong>Get a resolution</strong>
+                            <small>Follow your complaint until resolved.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="form-panel-footer">
+                © 2026 OCMS | Online Complaint Management System
+            </div>
+
+        </aside>
+
+        <main class="complaint-form-main">
+
+            <div class="complaint-form-top">
+                <a href="{{ url_for('dashboard') }}">
+                    ← Back to Dashboard
+                </a>
+                <span>USER WORKSPACE</span>
+            </div>
+
+            <div class="complaint-form-card">
+
+                <div class="form-card-heading">
+                    <span>NEW REQUEST</span>
+                    <h2>Submit a Complaint</h2>
+                    <p>
+                        Please provide accurate details so we can
+                        understand and address your concern.
+                    </p>
+                </div>
+
+                <form method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="complaint-field">
+
+                        <label for="title">Complaint Title</label>
+
+                        <input type="text"
+                               id="title"
+                               name="title"
+                               placeholder="e.g. Internet connection problem"
+                               maxlength="150"
+                               required>
+
+                        <small>Keep your title short and descriptive.</small>
+
+                    </div>
+
+                    <div class="complaint-field">
+
+                        <label for="category">Complaint Category</label>
+
+                        <select id="category" name="category" required>
+
+                            <option value="">Select a category</option>
+                            <option value="Technical">Technical Issue</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                            <option value="Service">Service Issue</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="complaint-field">
+
+                        <label for="description">Complaint Description</label>
+
+                        <textarea id="description"
+                                  name="description"
+                                  placeholder="Explain your issue in detail..."
+                                  rows="6"
+                                  minlength="10"
+                                  required></textarea>
+
+                        <small>Please provide at least 10 characters.</small>
+
+                    </div>
+
+                    <div class="form-submit-area">
+
+                        <button type="submit" class="complaint-submit-btn">
+                            Submit Complaint →
+                        </button>
+
+                        <p>
+                            Your complaint will be recorded securely.
+                        </p>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+            setTimeout(() => {
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+            }, 4000);
+        });
+    </script>
+
+</body>
+</html>

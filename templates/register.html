@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | OCMS</title>
+
+    <link rel="icon"
+    type="image/png"
+    href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container">
+
+                {% for category, message in messages %}
+
+                    <div class="toast-message toast-{{ category }}">
+
+                        <div class="toast-icon">
+                            {% if category == 'success' %}✓
+                            {% elif category == 'error' or category == 'danger' %}!
+                            {% elif category == 'warning' %}⚠
+                            {% else %}i{% endif %}
+                        </div>
+
+                        <div class="toast-content">
+                            <strong>
+                                {% if category == 'success' %}Success
+                                {% elif category == 'error' or category == 'danger' %}Error
+                                {% elif category == 'warning' %}Warning
+                                {% else %}Notification{% endif %}
+                            </strong>
+
+                            <p>{{ message }}</p>
+                        </div>
+
+                        <button type="button"
+                                class="toast-close"
+                                aria-label="Close notification"
+                                onclick="this.parentElement.remove()">×</button>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="auth-wrapper">
+
+        <div class="auth-brand">
+            <a href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}"
+                     alt="OCMS Logo">
+            </a>
+        </div>
+
+        <div class="auth-card">
+
+            <div class="auth-heading">
+                <span class="auth-label">GET STARTED</span>
+
+                <h1>Create your account</h1>
+
+                <p>Join OCMS and manage your complaints with ease.</p>
+            </div>
+
+            <form method="POST" class="auth-form">
+
+                <input type="hidden" name="csrf_token"
+                value="{{ csrf_token() }}">
+
+                <div class="auth-field">
+                    <label>Full Name</label>
+
+                    <input type="text"
+                    name="name"
+                    placeholder="Enter your full name"
+                    required>
+                </div>
+
+                <div class="auth-field">
+                    <label>Email Address</label>
+
+                    <input type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required>
+                </div>
+
+                <div class="auth-field">
+                    <label>Password</label>
+
+                    <input type="password"
+                    name="password"
+                    placeholder="Minimum 8 characters"
+                    minlength="8"
+                    required>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Create Account <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-bottom">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Sign In</a>
+            </div>
+
+        </div>
+
+        <p class="auth-footer">
+            © 2026 OCMS. All rights reserved.
+        </p>
+
+    </div>
+
+    <!-- AUTO DISMISS FLASH MESSAGES -->
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+
+            setTimeout(() => {
+
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+
+            }, 4000);
+
+        });
+    </script>
+
+</body>
+</html>

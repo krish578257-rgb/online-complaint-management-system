@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Reset OTP | OCMS</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container">
+                {% for category, message in messages %}
+                    <div class="toast-message toast-{{ category }}">
+                        <div class="toast-icon">
+                            {% if category == 'success' %}✓
+                            {% elif category == 'error' or category == 'danger' %}!
+                            {% elif category == 'warning' %}⚠
+                            {% else %}i{% endif %}
+                        </div>
+                        <div class="toast-content">
+                            <strong>
+                                {% if category == 'success' %}Success
+                                {% elif category == 'error' or category == 'danger' %}Error
+                                {% elif category == 'warning' %}Warning
+                                {% else %}Notification{% endif %}
+                            </strong>
+                            <p>{{ message }}</p>
+                        </div>
+                        <button type="button" class="toast-close"
+                                aria-label="Close notification"
+                                onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="auth-wrapper">
+        <div class="auth-brand">
+            <a href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}" alt="OCMS Logo">
+            </a>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-heading">
+                <span class="auth-label">EMAIL VERIFICATION</span>
+                <h1>Verify your email</h1>
+                <p>Enter the 6-digit code sent to {{ email }}. The code is valid for 5 minutes.</p>
+            </div>
+
+            <form method="POST" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="email" value="{{ email }}">
+                <div class="auth-field">
+                    <label>6-Digit OTP</label>
+                    <input type="text" name="otp" placeholder="Enter the OTP sent to your email"
+                           inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+                </div>
+                <button type="submit" class="auth-submit">
+                    Verify OTP <span>→</span>
+                </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('resend_reset_otp') }}" style="text-align: center; margin-top: 16px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="email" value="{{ email }}">
+                <button type="submit" style="border: 0; background: none; color: #2563eb; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    Resend OTP
+                </button>
+            </form>
+
+            <div class="auth-bottom">
+                <a href="{{ url_for('forgot_password') }}">Use a different email</a>
+            </div>
+        </div>
+
+        <p class="auth-footer">© 2026 OCMS. All rights reserved.</p>
+    </div>
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+            setTimeout(() => {
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        });
+    </script>
+</body>
+</html>

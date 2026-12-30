@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Email | OCMS</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container">
+                {% for category, message in messages %}
+                    <div class="toast-message toast-{{ category }}">
+                        <div class="toast-icon">
+                            {% if category == 'success' %}✓
+                            {% elif category == 'error' or category == 'danger' %}!
+                            {% elif category == 'warning' %}⚠
+                            {% else %}i{% endif %}
+                        </div>
+
+                        <div class="toast-content">
+                            <strong>
+                                {% if category == 'success' %}Success
+                                {% elif category == 'error' or category == 'danger' %}Error
+                                {% elif category == 'warning' %}Warning
+                                {% else %}Notification{% endif %}
+                            </strong>
+                            <p>{{ message }}</p>
+                        </div>
+
+                        <button type="button"
+                                class="toast-close"
+                                aria-label="Close notification"
+                                onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="auth-wrapper">
+
+        <div class="auth-brand">
+            <a href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}"
+                     alt="OCMS Logo">
+            </a>
+        </div>
+
+        <div class="auth-card">
+
+            <div class="auth-heading">
+                <span class="auth-label">EMAIL VERIFICATION</span>
+                <h1>Verify your email</h1>
+                <p>We've sent a 6-digit verification code to <strong>{{ email }}</strong>. Enter it below to complete your OCMS registration.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('verify_otp') }}" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="email" value="{{ email }}">
+
+                <div class="auth-field">
+                    <label for="otp">6-Digit OTP</label>
+                    <input type="text"
+                           id="otp"
+                           name="otp"
+                           placeholder="Enter verification code"
+                           inputmode="numeric"
+                           autocomplete="one-time-code"
+                           pattern="[0-9]{6}"
+                           maxlength="6"
+                           minlength="6"
+                           required>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Verify Email <span>→</span>
+                </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('resend_otp') }}" class="auth-form" style="margin-top: 14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="email" value="{{ email }}">
+                <button type="submit" class="auth-submit" style="background: #eaf0fb; color: #1e40af;">
+                    Resend OTP
+                </button>
+            </form>
+
+            <div class="auth-bottom">
+                Already verified?
+                <a href="{{ url_for('login') }}">Sign In</a>
+            </div>
+
+        </div>
+
+        <p class="auth-footer">
+            © 2026 OCMS. All rights reserved.
+        </p>
+
+    </div>
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+            setTimeout(() => {
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OCMS | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="admin-dashboard-body">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container">
+                {% for category, message in messages %}
+                    <div class="toast-message toast-{{ category }}">
+                        <div class="toast-icon">
+                            {% if category == 'success' %}✓
+                            {% elif category == 'error' or category == 'danger' %}!
+                            {% elif category == 'warning' %}⚠
+                            {% else %}i{% endif %}
+                        </div>
+
+                        <div class="toast-content">
+                            <strong>
+                                {% if category == 'success' %}Success
+                                {% elif category == 'error' or category == 'danger' %}Error
+                                {% elif category == 'warning' %}Warning
+                                {% else %}Notification{% endif %}
+                            </strong>
+
+                            <p>{{ message }}</p>
+                        </div>
+
+                        <button type="button" class="toast-close"
+                                aria-label="Close notification"
+                                onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-brand">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}" alt="OCMS">
+                <div>
+                    <h2>OCMS</h2>
+                    <p>ADMIN WORKSPACE</p>
+                </div>
+            </div>
+
+            <div class="admin-nav-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="active">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{{ url_for('all_complaints') }}">
+                    <span>▤</span> All Complaints
+                </a>
+
+                <a href="{{ url_for('manage_users') }}">
+                    <span>♙</span> Manage Users
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">
+                        {{ session['admin_name'][0]|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ session['admin_name'] }}</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('admin_logout') }}" class="admin-logout">
+                    <span>↪</span> Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div>
+                    <h1>Dashboard Overview</h1>
+                    <p>Monitor and manage complaint activities.</p>
+                </div>
+
+                <div class="admin-topbar-right">
+                    <span class="admin-status-dot"></span>
+                    <span>System Active</span>
+                </div>
+
+            </header>
+
+            <section class="admin-welcome">
+
+                <div>
+                    <span class="admin-eyebrow">ADMINISTRATION PANEL</span>
+
+                    <h2>Welcome back, {{ session['admin_name'] }}!</h2>
+
+                    <p>Here's what's happening with your complaint management system.</p>
+                </div>
+
+                <div class="admin-welcome-icon">⌘</div>
+
+            </section>
+
+            <section class="admin-stats-grid">
+
+                <div class="admin-stat-card">
+
+                    <div class="admin-stat-top">
+                        <span>Total Complaints</span>
+                        <div class="admin-stat-icon blue">▤</div>
+                    </div>
+
+                    <h2>{{ stats.total or 0 }}</h2>
+                    <p>All submitted complaints</p>
+
+                </div>
+
+                <div class="admin-stat-card">
+
+                    <div class="admin-stat-top">
+                        <span>Pending</span>
+                        <div class="admin-stat-icon orange">◷</div>
+                    </div>
+
+                    <h2 id="pendingCount">{{ stats.pending or 0 }}</h2>
+                    <p>Awaiting action</p>
+
+                </div>
+
+                <div class="admin-stat-card">
+
+                    <div class="admin-stat-top">
+                        <span>In Progress</span>
+                        <div class="admin-stat-icon purple">↻</div>
+                    </div>
+
+                    <h2 id="progressCount">{{ stats.in_progress or 0 }}</h2>
+                    <p>Currently being handled</p>
+
+                </div>
+
+                <div class="admin-stat-card">
+
+                    <div class="admin-stat-top">
+                        <span>Resolved</span>
+                        <div class="admin-stat-icon green">✓</div>
+                    </div>
+
+                    <h2 id="resolvedCount">{{ stats.resolved or 0 }}</h2>
+                    <p>Successfully completed</p>
+
+                </div>
+
+                <div class="admin-stat-card">
+
+                    <div class="admin-stat-top">
+                        <span>Registered Users</span>
+                        <div class="admin-stat-icon cyan">♙</div>
+                    </div>
+
+                    <h2>{{ users.total_users or 0 }}</h2>
+                    <p>Total registered accounts</p>
+
+                </div>
+
+            </section>
+
+            <section class="admin-analytics-grid">
+
+                <div class="admin-chart-card">
+
+                    <div class="admin-chart-heading">
+                        <div>
+                            <h3>Complaint Overview</h3>
+                            <p>Complaints by current status</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-chart-wrapper">
+                        <canvas id="adminBarChart"></canvas>
+                    </div>
+
+                </div>
+
+                <div class="admin-chart-card">
+
+                    <div class="admin-chart-heading">
+                        <div>
+                            <h3>Status Distribution</h3>
+                            <p>Breakdown of complaint statuses</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-doughnut-wrapper">
+                        <canvas id="adminDoughnutChart"></canvas>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+
+        const pending = Number(
+            document.getElementById("pendingCount").textContent
+        );
+
+        const inProgress = Number(
+            document.getElementById("progressCount").textContent
+        );
+
+        const resolved = Number(
+            document.getElementById("resolvedCount").textContent
+        );
+
+        const total = pending + inProgress + resolved;
+
+        Chart.defaults.font.family = "Inter";
+
+        // BAR CHART
+
+        new Chart(document.getElementById("adminBarChart"), {
+
+            type: "bar",
+
+            data: {
+
+                labels: ["Pending", "In Progress", "Resolved"],
+
+                datasets: [{
+
+                    label: "Complaints",
+
+                    data: [pending, inProgress, resolved],
+
+                    backgroundColor: [
+                        "#F59E0B",
+                        "#6366F1",
+                        "#10B981"
+                    ],
+
+                    borderRadius: 7,
+
+                    barThickness: 45
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        grid: {
+                            color: "#EEF1F6"
+                        }
+
+                    },
+
+                    x: {
+
+                        grid: {
+                            display: false
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        // DOUGHNUT CHART
+
+        new Chart(document.getElementById("adminDoughnutChart"), {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: ["Pending", "In Progress", "Resolved"],
+
+                datasets: [{
+
+                    data: [pending, inProgress, resolved],
+
+                    backgroundColor: [
+                        "#F59E0B",
+                        "#6366F1",
+                        "#10B981"
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 6
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "76%",
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom",
+
+                        labels: {
+
+                            usePointStyle: true,
+
+                            padding: 20
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+            setTimeout(() => {
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+            }, 4000);
+        });
+    </script>
+
+</body>
+</html>

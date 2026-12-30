@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OCMS | Complaint Management Platform</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="toast-container">
+            {% for category, message in messages %}
+                <div class="toast-message toast-{{ category }}">
+                    <div class="toast-icon">
+                        {% if category == 'success' %}✓
+                        {% elif category == 'error' or category == 'danger' %}!
+                        {% elif category == 'warning' %}⚠
+                        {% else %}i{% endif %}
+                    </div>
+
+                    <div class="toast-content">
+                        <strong>
+                            {% if category == 'success' %}Success
+                            {% elif category == 'error' or category == 'danger' %}Error
+                            {% elif category == 'warning' %}Warning
+                            {% else %}Notification{% endif %}
+                        </strong>
+
+                        <p>{{ message }}</p>
+                    </div>
+
+                    <button type="button" class="toast-close"
+                            aria-label="Close notification"
+                            onclick="this.parentElement.remove()">×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<nav class="saas-navbar">
+
+    <a href="{{ url_for('home') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/ocms-logo.png') }}"
+             alt="OCMS Logo">
+    </a>
+
+    <div class="saas-nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#workflow">How it works</a>
+    </div>
+
+    <div class="saas-nav-actions">
+        <a href="{{ url_for('login') }}" class="nav-login">
+            User Login
+        </a>
+
+        <a href="{{ url_for('register') }}" class="nav-register">
+            Register <span>→</span>
+        </a>
+
+        <a href="{{ url_for('admin_login') }}" class="nav-login">
+            Admin Login
+        </a>
+    </div>
+
+</nav>
+
+<main>
+
+<section class="saas-hero" id="home">
+
+    <div class="hero-left">
+
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            A SMARTER WAY TO RESOLVE ISSUES
+        </div>
+
+        <h1>
+            Every concern deserves
+            <span>a solution.</span>
+        </h1>
+
+        <p>
+            A smarter and more transparent way to submit complaints,
+            monitor progress and manage resolutions — all from one platform.
+        </p>
+
+        <div class="saas-hero-actions">
+            <a href="{{ url_for('register') }}" class="primary-action">
+                Get Started <span>→</span>
+            </a>
+
+            <a href="{{ url_for('login') }}" class="secondary-action">
+                Track a Complaint
+            </a>
+        </div>
+
+        <div class="hero-trust">
+            <span>✓</span> Simple registration
+            <span>✓</span> Transparent tracking
+        </div>
+
+    </div>
+
+    <div class="hero-right">
+
+        <div class="dashboard-preview">
+
+            <div class="preview-header">
+                <div>
+                    <span class="preview-label">WORKSPACE</span>
+                    <h3>Complaint Overview</h3>
+                </div>
+
+                <div class="preview-avatar">U</div>
+            </div>
+
+            <div class="preview-welcome">
+                <p>Welcome back!</p>
+                <h3>Here's your activity at a glance.</h3>
+            </div>
+
+            <div class="preview-stats">
+
+                <div class="preview-stat">
+                    <span>Total Complaints</span>
+                    <strong>08</strong>
+                    <small>Submitted</small>
+                </div>
+
+                <div class="preview-stat">
+                    <span>Resolved</span>
+                    <strong>05</strong>
+                    <small>Successfully closed</small>
+                </div>
+
+            </div>
+
+            <div class="preview-activity">
+
+                <div class="activity-heading">
+                    <h4>Recent Activity</h4>
+                    <span>Example</span>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-icon">01</div>
+
+                    <div class="activity-info">
+                        <strong>Internet Connectivity</strong>
+                        <small>Technical Support</small>
+                    </div>
+
+                    <span class="pending-badge">Pending</span>
+                </div>
+
+                <div class="activity-row">
+                    <div class="activity-icon">02</div>
+
+                    <div class="activity-info">
+                        <strong>Service Request</strong>
+                        <small>General Service</small>
+                    </div>
+
+                    <span class="resolved-badge">Resolved</span>
+                </div>
+
+            </div>
+
+            <div class="preview-footer">
+                Your complaints. One organised platform.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="saas-features" id="features">
+
+    <div class="saas-section-heading">
+        <span>PLATFORM FEATURES</span>
+        <h2>Everything you need to stay informed.</h2>
+        <p>
+            Designed to simplify complaint handling for users
+            and administrators.
+        </p>
+    </div>
+
+    <div class="saas-feature-grid">
+
+        <div class="saas-feature-card">
+            <div class="feature-number">01</div>
+            <h3>Easy Complaint Submission</h3>
+            <p>
+                Submit your concerns through an organised
+                and user-friendly online form.
+            </p>
+        </div>
+
+        <div class="saas-feature-card">
+            <div class="feature-number">02</div>
+            <h3>Transparent Tracking</h3>
+            <p>
+                Stay informed about your complaint status
+                from submission to resolution.
+            </p>
+        </div>
+
+        <div class="saas-feature-card">
+            <div class="feature-number">03</div>
+            <h3>Centralised Management</h3>
+            <p>
+                Administrators can review, organise
+                and update complaints from one dashboard.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="saas-workflow" id="workflow">
+
+    <div class="saas-section-heading">
+        <span>SIMPLE WORKFLOW</span>
+        <h2>From concern to resolution.</h2>
+        <p>Three simple steps to manage your complaint.</p>
+    </div>
+
+    <div class="workflow-grid">
+
+        <div class="workflow-item">
+            <span>01</span>
+            <h3>Create an account</h3>
+            <p>Register on the platform using your basic details.</p>
+        </div>
+
+        <div class="workflow-item">
+            <span>02</span>
+            <h3>Submit your complaint</h3>
+            <p>Describe your issue and select the appropriate category.</p>
+        </div>
+
+        <div class="workflow-item">
+            <span>03</span>
+            <h3>Monitor progress</h3>
+            <p>Log in anytime to view the latest status of your complaint.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="saas-cta">
+
+    <div>
+        <span>GET STARTED TODAY</span>
+        <h2>Make complaint management simpler.</h2>
+        <p>One platform. Clear updates. Better organisation.</p>
+    </div>
+
+    <a href="{{ url_for('register') }}" class="cta-button">
+        Create an Account →
+    </a>
+
+</section>
+
+</main>
+
+<footer class="saas-footer">
+
+    <div>
+        <a href="{{ url_for('home') }}" class="brand footer-brand">
+            OCMS<span>.</span>
+        </a>
+
+        <p>Online Complaint Management System</p>
+    </div>
+
+    <p class="footer-copy">
+        © 2026 OCMS. All rights reserved.
+    </p>
+
+</footer>
+
+<script>
+    document.querySelectorAll(".toast-message").forEach(toast => {
+        setTimeout(() => {
+            toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+            toast.style.opacity = "0";
+            toast.style.transform = "translateY(-10px)";
+            setTimeout(() => {
+                toast.remove();
+            }, 400);
+        }, 4000);
+    });
+</script>
+
+</body>
+</html>

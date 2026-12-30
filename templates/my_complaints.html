@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Complaints | OCMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="icon"
+          type="image/png"
+          href="{{ url_for('static', filename='images/favicon.png') }}">
+</head>
+
+<body class="user-dashboard">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container">
+                {% for category, message in messages %}
+                    <div class="toast-message toast-{{ category }}">
+                        <div class="toast-icon">
+                            {% if category == 'success' %}✓
+                            {% elif category == 'error' or category == 'danger' %}!
+                            {% elif category == 'warning' %}⚠
+                            {% else %}i{% endif %}
+                        </div>
+                        <div class="toast-content">
+                            <strong>
+                                {% if category == 'success' %}Success
+                                {% elif category == 'error' or category == 'danger' %}Error
+                                {% elif category == 'warning' %}Warning
+                                {% else %}Notification{% endif %}
+                            </strong>
+                            <p>{{ message }}</p>
+                        </div>
+                        <button type="button" class="toast-close"
+                                aria-label="Close notification"
+                                onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="user-layout">
+
+        <!-- Sidebar -->
+        <aside class="user-sidebar">
+
+            <div class="user-logo">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}"
+                     alt="OCMS Logo">
+            </div>
+
+            <p class="sidebar-caption">WORKSPACE</p>
+
+            <nav class="user-nav">
+
+                <a href="{{ url_for('dashboard') }}">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{{ url_for('submit_complaint') }}">
+                    <span>＋</span> Submit Complaint
+                </a>
+
+                <a href="{{ url_for('my_complaints') }}" class="active">
+                    <span>▤</span> My Complaints
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+
+                    <div class="user-avatar">
+                        {{ session['name'][0] | upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ session['name'] }}</strong>
+                        <small>Registered User</small>
+                    </div>
+
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="user-logout">
+                    ↪ Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="user-main">
+
+            <!-- Topbar -->
+            <header class="user-topbar">
+
+                <div>
+                    <h1>My Complaints</h1>
+                    <p>Track and manage your submitted complaints.</p>
+                </div>
+
+                <div class="topbar-avatar">
+                    {{ session['name'][0] | upper }}
+                </div>
+
+            </header>
+
+            <!-- Welcome Section -->
+            <section class="complaints-welcome">
+
+                <div>
+                    <span>COMPLAINT MANAGEMENT</span>
+
+                    <h2>Your Complaints, All in One Place</h2>
+
+                    <p>
+                        Monitor the progress of every complaint
+                        you have submitted.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('submit_complaint') }}"
+                   class="complaint-add-btn">
+                    + New Complaint
+                </a>
+
+            </section>
+
+            <!-- Complaints Table -->
+            <section class="complaints-table-card">
+
+                <div class="complaints-table-heading">
+
+                    <div>
+                        <h2>Complaint History</h2>
+                        <p>View your submitted complaint records.</p>
+                    </div>
+
+                    <span class="records-label">YOUR RECORDS</span>
+
+                </div>
+
+                {% if complaints %}
+
+                <div class="table-responsive">
+
+                    <table class="modern-complaints-table">
+
+                        <thead>
+                            <tr>
+                                <th>COMPLAINT ID</th>
+                                <th>TITLE</th>
+                                <th>REFERENCE NUMBER</th>
+                                <th>CATEGORY</th>
+                                <th>STATUS</th>
+                                <th>SUBMITTED ON</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for complaint in complaints %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="complaint-id">
+                                        #{{ complaint.complaint_id }}
+                                    </span>
+                                </td>
+
+                                <td class="complaint-title">
+
+                                    <a href="{{ url_for('complaint_details', complaint_id=complaint.complaint_id) }}"
+                                       style="color: #2563eb; text-decoration: none; font-weight: 600;">
+
+                                        {{ complaint.title }}
+
+                                    </a>
+
+                                </td>
+
+                                <td>
+                                    <span style="font-weight: 600; color: #2563eb;">
+                                        {{ complaint.reference_number or 'Not assigned' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="category-label">
+                                        {{ complaint.category }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if complaint.status == 'Pending' %}
+
+                                        <span class="status-badge pending-badge">
+                                            ● Pending
+                                        </span>
+
+                                    {% elif complaint.status == 'In Progress' %}
+
+                                        <span class="status-badge progress-badge">
+                                            ● In Progress
+                                        </span>
+
+                                    {% elif complaint.status == 'Resolved' %}
+
+                                        <span class="status-badge resolved-badge">
+                                            ● Resolved
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge">
+                                            {{ complaint.status }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="complaint-date">
+                                    {{ complaint.created_at }}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <!-- Empty State -->
+                <div class="empty-complaints">
+
+                    <div class="empty-icon">▤</div>
+
+                    <h3>No complaints yet</h3>
+
+                    <p>
+                        You haven't submitted any complaints.
+                        Start by creating your first complaint.
+                    </p>
+
+                    <a href="{{ url_for('submit_complaint') }}"
+                       class="complaint-add-btn">
+
+                        Submit Your First Complaint
+
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </section>
+
+            <!-- Footer -->
+            <footer class="user-footer">
+                © 2026 OCMS | Online Complaint Management System
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+            setTimeout(() => {
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+            }, 4000);
+        });
+    </script>
+
+</body>
+</html>

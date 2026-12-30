@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Complaints | OCMS</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="admin-dashboard-body">
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-brand">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}" alt="OCMS">
+                <div>
+                    <h2>OCMS</h2>
+                    <p>ADMIN WORKSPACE</p>
+                </div>
+            </div>
+
+            <div class="admin-nav-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{{ url_for('all_complaints') }}" class="active">
+                    <span>▤</span> All Complaints
+                </a>
+
+                <a href="{{ url_for('manage_users') }}">
+                    <span>♙</span> Manage Users
+                </a>
+
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">
+                        {{ session['admin_name'][0]|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ session['admin_name'] }}</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('admin_logout') }}" class="admin-logout">
+                    <span>↪</span> Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div>
+                    <h1>All Complaints</h1>
+                    <p>View, search and manage submitted complaints.</p>
+                </div>
+
+                <div class="admin-topbar-right">
+                    <span class="admin-status-dot"></span>
+                    <span>System Active</span>
+                </div>
+
+            </header>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="toast-container">
+
+                        {% for category, message in messages %}
+
+                            <div class="toast-message toast-{{ category }}">
+
+                                <div class="toast-icon">
+                                    {% if category == 'success' %}✓
+                                    {% elif category == 'error' or category == 'danger' %}!
+                                    {% elif category == 'warning' %}⚠
+                                    {% else %}i{% endif %}
+                                </div>
+
+                                <div class="toast-content">
+                                    <strong>
+                                        {% if category == 'success' %}Success
+                                        {% elif category == 'error' or category == 'danger' %}Error
+                                        {% elif category == 'warning' %}Warning
+                                        {% else %}Notification{% endif %}
+                                    </strong>
+
+                                    <p>{{ message }}</p>
+                                </div>
+
+                                <button type="button"
+                                        class="toast-close"
+                                        aria-label="Close notification"
+                                        onclick="this.parentElement.remove()">
+                                    ×
+                                </button>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="complaints-page-heading">
+
+                <div>
+                    <h2>Complaint Management</h2>
+                    <p>Review complaints and update their progress.</p>
+                </div>
+
+                <div class="complaints-page-icon">▤</div>
+
+            </section>
+
+            <section class="admin-complaints-card">
+
+                <div class="admin-complaints-card-heading">
+                    <div>
+                        <h3>Complaint Records</h3>
+                        <p>Search and filter submitted complaints.</p>
+                    </div>
+                </div>
+
+                <form method="GET"
+                      action="{{ url_for('all_complaints') }}"
+                      class="admin-filter-form">
+
+                    <div class="admin-search-field">
+                        <label>Search complaints</label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Search by ID or title..."
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div class="admin-filter-field">
+                        <label>Status</label>
+
+                        <select name="status">
+                            <option value="">All Statuses</option>
+
+                            <option value="Pending"
+                                {% if status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="In Progress"
+                                {% if status == 'In Progress' %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="Resolved"
+                                {% if status == 'Resolved' %}selected{% endif %}>
+                                Resolved
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="admin-filter-field">
+                        <label>Category</label>
+
+                        <select name="category">
+                            <option value="">All Categories</option>
+
+                            <option value="Technical"
+                                {% if category == 'Technical' %}selected{% endif %}>
+                                Technical
+                            </option>
+
+                            <option value="Infrastructure"
+                                {% if category == 'Infrastructure' %}selected{% endif %}>
+                                Infrastructure
+                            </option>
+
+                            <option value="Service"
+                                {% if category == 'Service' %}selected{% endif %}>
+                                Service
+                            </option>
+
+                            <option value="Other"
+                                {% if category == 'Other' %}selected{% endif %}>
+                                Other
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="admin-filter-actions">
+                        <button type="submit" class="admin-search-btn">
+                            Search
+                        </button>
+
+                        <a href="{{ url_for('all_complaints') }}"
+                           class="admin-clear-btn">
+                            Clear
+                        </a>
+                    </div>
+
+                </form>
+
+                {% if complaints %}
+
+                    <div class="admin-table-container">
+
+                        <table class="admin-complaints-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>USER DETAILS</th>
+                                    <th>COMPLAINT</th>
+                                    <th>CATEGORY</th>
+                                    <th>STATUS</th>
+                                    <th>UPDATE STATUS</th>
+                                    <th>SUBMITTED ON</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for complaint in complaints %}
+
+                                <tr>
+
+                                    <td>
+                                        <span class="complaint-id">
+                                            #{{ complaint.complaint_id }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="complaint-user-info">
+                                            <strong>{{ complaint.name }}</strong>
+                                            <small>{{ complaint.email }}</small>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="complaint-title-cell">
+                                            {{ complaint.title }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="category-label">
+                                            {{ complaint.category }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        {% if complaint.status == 'Pending' %}
+                                            <span class="admin-status-badge pending">
+                                                Pending
+                                            </span>
+
+                                        {% elif complaint.status == 'In Progress' %}
+                                            <span class="admin-status-badge in-progress">
+                                                In Progress
+                                            </span>
+
+                                        {% elif complaint.status == 'Resolved' %}
+                                            <span class="admin-status-badge resolved">
+                                                Resolved
+                                            </span>
+
+                                        {% else %}
+                                            <span class="admin-status-badge">
+                                                {{ complaint.status }}
+                                            </span>
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <form method="POST"
+                                            action="{{ url_for('update_status', complaint_id=complaint.complaint_id) }}"
+                                            class="admin-status-form">
+
+                                            <input type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}">
+
+                                            <select name="status">
+
+                                                <option value="Pending"
+                                                    {% if complaint.status == 'Pending' %}selected{% endif %}>
+                                                    Pending
+                                                </option>
+
+                                                <option value="In Progress"
+                                                    {% if complaint.status == 'In Progress' %}selected{% endif %}>
+                                                    In Progress
+                                                </option>
+
+                                                <option value="Resolved"
+                                                    {% if complaint.status == 'Resolved' %}selected{% endif %}>
+                                                    Resolved
+                                                </option>
+
+                                            </select>
+
+                                            <button type="submit">
+                                                Update
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                    <td>
+                                        <span class="complaint-date">
+                                            {{ complaint.created_at }}
+                                        </span>
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="admin-pagination">
+
+                        {% if page > 1 %}
+                            <a href="{{ url_for('all_complaints', page=page-1, search=search, status=status, category=category) }}"
+                               class="pagination-btn">
+                                ← Previous
+                            </a>
+                        {% else %}
+                            <span></span>
+                        {% endif %}
+
+                        <span class="pagination-info">
+                            Page {{ page }} of {{ total_pages }}
+                        </span>
+
+                        {% if page < total_pages %}
+                            <a href="{{ url_for('all_complaints', page=page+1, search=search, status=status, category=category) }}"
+                               class="pagination-btn">
+                                Next →
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="admin-empty-state">
+
+                        <div class="admin-empty-icon">▤</div>
+
+                        <h3>No complaints found</h3>
+
+                        <p>
+                            No complaints match your current search or filters.
+                            Try changing your search criteria.
+                        </p>
+
+                        <a href="{{ url_for('all_complaints') }}">
+                            Clear Filters
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <div class="admin-back-link">
+                <a href="{{ url_for('admin_dashboard') }}">
+                    ← Back to Dashboard
+                </a>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- AUTO DISMISS FLASH MESSAGES -->
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+
+            setTimeout(() => {
+
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+
+            }, 4000);
+
+        });
+    </script>
+
+</body>
+</html>

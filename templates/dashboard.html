@@ -1,0 +1,596 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OCMS | User Dashboard</title>
+
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="user-dashboard">
+
+<!-- FLASH MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="toast-container">
+
+            {% for category, message in messages %}
+
+                <div class="toast-message toast-{{ category }}">
+
+                    <div class="toast-icon">
+                        {% if category == 'success' %}✓
+                        {% elif category == 'error' or category == 'danger' %}!
+                        {% elif category == 'warning' %}⚠
+                        {% else %}i{% endif %}
+                    </div>
+
+                    <div class="toast-content">
+                        <strong>
+                            {% if category == 'success' %}Success
+                            {% elif category == 'error' or category == 'danger' %}Error
+                            {% elif category == 'warning' %}Warning
+                            {% else %}Notification{% endif %}
+                        </strong>
+
+                        <p>{{ message }}</p>
+                    </div>
+
+                    <button type="button"
+                            class="toast-close"
+                            aria-label="Close notification"
+                            onclick="this.parentElement.remove()">×</button>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+    {% endif %}
+{% endwith %}
+
+<div class="user-layout">
+
+    <aside class="user-sidebar">
+
+        <a href="{{ url_for('home') }}" class="user-logo">
+            <img src="{{ url_for('static', filename='images/ocms-logo.png') }}"
+                 alt="OCMS Logo">
+        </a>
+
+        <p class="sidebar-caption">WORKSPACE</p>
+
+        <nav class="user-nav">
+
+            <a href="{{ url_for('dashboard') }}" class="active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('submit_complaint') }}">
+                <span>＋</span> Submit Complaint
+            </a>
+
+            <a href="{{ url_for('my_complaints') }}">
+                <span>☷</span> My Complaints
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+
+                <div class="user-avatar">
+                    {{ session['name'][0]|upper }}
+                </div>
+
+                <div>
+                    <strong>{{ session['name'] }}</strong>
+                    <small>Account User</small>
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="user-logout">
+                ↪ Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+    <main class="user-main">
+
+        <header class="user-topbar">
+
+            <div>
+                <span class="dashboard-overline">WORKSPACE</span>
+                <h1>Dashboard</h1>
+            </div>
+
+            <div class="topbar-profile">
+
+                <div class="topbar-avatar">
+                    {{ session['name'][0]|upper }}
+                </div>
+
+                <span>{{ session['name'] }}</span>
+
+            </div>
+
+        </header>
+
+        <!-- Welcome section -->
+
+        <section class="user-welcome professional-welcome">
+
+            <div>
+                <span class="welcome-tag">ONLINE COMPLAINT MANAGEMENT</span>
+
+                <h2>Welcome back, {{ session['name'] }}!</h2>
+
+                <p>
+                    Monitor your complaints, review their progress
+                    and stay updated on every resolution.
+                </p>
+
+                <a href="{{ url_for('submit_complaint') }}"
+                   class="welcome-button">
+                    + Submit New Complaint
+                </a>
+            </div>
+
+            <div class="welcome-status">
+                <span class="welcome-status-dot"></span>
+                Your workspace is active
+            </div>
+
+        </section>
+
+        <!-- Statistics -->
+
+        <section class="user-stats professional-stats">
+
+            <div class="user-stat-card professional-stat-card">
+
+                <div class="stat-top">
+                    <span>Total Complaints</span>
+                    <span class="stat-icon blue-icon">▦</span>
+                </div>
+
+                <h2>{{ stats.total or 0 }}</h2>
+                <small>All submitted complaints</small>
+
+            </div>
+
+            <div class="user-stat-card professional-stat-card">
+
+                <div class="stat-top">
+                    <span>Pending</span>
+                    <span class="stat-icon orange-icon">◷</span>
+                </div>
+
+                <h2 id="pendingCount">{{ stats.pending or 0 }}</h2>
+                <small>Awaiting attention</small>
+
+            </div>
+
+            <div class="user-stat-card professional-stat-card">
+
+                <div class="stat-top">
+                    <span>In Progress</span>
+                    <span class="stat-icon purple-icon">↻</span>
+                </div>
+
+                <h2 id="progressCount">{{ stats.in_progress or 0 }}</h2>
+                <small>Currently being handled</small>
+
+            </div>
+
+            <div class="user-stat-card professional-stat-card">
+
+                <div class="stat-top">
+                    <span>Resolved</span>
+                    <span class="stat-icon green-icon">✓</span>
+                </div>
+
+                <h2 id="resolvedCount">{{ stats.resolved or 0 }}</h2>
+                <small>Successfully resolved</small>
+
+            </div>
+
+        </section>
+
+        <!-- Analytics -->
+
+        <section class="analytics-section professional-analytics">
+
+            <div class="analytics-heading">
+                <div>
+                    <span>ANALYTICS</span>
+                    <h2>Complaint Overview</h2>
+                    <p>Understand the current status of your complaints.</p>
+                </div>
+            </div>
+
+            <div class="analytics-grid professional-analytics-grid">
+
+                <div class="analytics-card professional-chart-card">
+
+                    <div class="professional-chart-heading">
+                        <div>
+                            <h3>Complaint Status Overview</h3>
+                            <p>Number of complaints by status</p>
+                        </div>
+
+                        <span class="chart-label">STATUS REPORT</span>
+                    </div>
+
+                    <div class="chart-container professional-bar-container">
+                        <canvas id="complaintBarChart"></canvas>
+                    </div>
+
+                </div>
+
+                <div class="analytics-card professional-chart-card">
+
+                    <div class="professional-chart-heading">
+                        <div>
+                            <h3>Complaint Distribution</h3>
+                            <p>Breakdown by complaint status</p>
+                        </div>
+
+                        <span class="chart-label">DISTRIBUTION</span>
+                    </div>
+
+                    <div class="chart-container doughnut-container professional-doughnut-container">
+                        <canvas id="complaintPieChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Quick actions -->
+
+        <section class="user-content-card professional-content-card">
+
+            <div class="content-card-heading">
+
+                <div>
+                    <h3>Complaint Management</h3>
+                    <p>Manage and track all your submitted complaints.</p>
+                </div>
+
+                <a href="{{ url_for('my_complaints') }}">
+                    View All →
+                </a>
+
+            </div>
+
+            <div class="user-quick-actions">
+
+                <a href="{{ url_for('submit_complaint') }}"
+                   class="quick-action">
+
+                    <div class="quick-icon">＋</div>
+
+                    <div>
+                        <h4>Submit a Complaint</h4>
+                        <p>Report a new issue through OCMS.</p>
+                    </div>
+
+                    <span>→</span>
+
+                </a>
+
+                <a href="{{ url_for('my_complaints') }}"
+                   class="quick-action">
+
+                    <div class="quick-icon quick-icon-two">☷</div>
+
+                    <div>
+                        <h4>Track Your Complaints</h4>
+                        <p>Check the latest status of your requests.</p>
+                    </div>
+
+                    <span>→</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer class="user-dashboard-footer">
+            © 2026 OCMS. Online Complaint Management System.
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- CHARTS -->
+
+<script>
+
+    const pending = Number(
+        document.getElementById("pendingCount").textContent
+    );
+
+    const inProgress = Number(
+        document.getElementById("progressCount").textContent
+    );
+
+    const resolved = Number(
+        document.getElementById("resolvedCount").textContent
+    );
+
+    const total = pending + inProgress + resolved;
+
+    const chartLabels = [
+        "Pending",
+        "In Progress",
+        "Resolved"
+    ];
+
+    const chartValues = [
+        pending,
+        inProgress,
+        resolved
+    ];
+
+    const chartColors = [
+        "#F59E0B",
+        "#3B82F6",
+        "#10B981"
+    ];
+
+    Chart.defaults.font.family = "Inter, sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = "#64748B";
+
+    // Bar Chart
+
+    new Chart(document.getElementById("complaintBarChart"), {
+
+        type: "bar",
+
+        data: {
+
+            labels: chartLabels,
+
+            datasets: [{
+                label: "Complaints",
+                data: chartValues,
+                backgroundColor: chartColors,
+                borderRadius: 6,
+                borderSkipped: false,
+                barThickness: 34,
+                maxBarThickness: 42
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    backgroundColor: "#0F172A",
+                    titleColor: "#FFFFFF",
+                    bodyColor: "#E2E8F0",
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: true
+                }
+
+            },
+
+            scales: {
+
+                x: {
+                    grid: {
+                        display: false
+                    },
+
+                    border: {
+                        display: false
+                    },
+
+                    ticks: {
+                        color: "#64748B",
+                        font: {
+                            size: 12,
+                            weight: "500"
+                        }
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0,
+                        stepSize: 1,
+                        padding: 10
+                    },
+
+                    grid: {
+                        color: "#F1F5F9",
+                        drawTicks: false
+                    },
+
+                    border: {
+                        display: false,
+                        dash: [4, 4]
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+    // Doughnut centre text plugin
+
+    const centerTextPlugin = {
+
+        id: "centerText",
+
+        afterDraw(chart) {
+
+            const { ctx, chartArea } = chart;
+
+            if (!chartArea) return;
+
+            const centerX =
+                (chartArea.left + chartArea.right) / 2;
+
+            const centerY =
+                (chartArea.top + chartArea.bottom) / 2;
+
+            ctx.save();
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillStyle = "#0F172A";
+            ctx.font = "700 27px Inter";
+
+            ctx.fillText(total, centerX, centerY - 7);
+
+            ctx.fillStyle = "#64748B";
+            ctx.font = "500 11px Inter";
+
+            ctx.fillText("TOTAL", centerX, centerY + 17);
+
+            ctx.restore();
+
+        }
+
+    };
+
+    // Doughnut Chart
+
+    new Chart(document.getElementById("complaintPieChart"), {
+
+        type: "doughnut",
+
+        plugins: [centerTextPlugin],
+
+        data: {
+
+            labels: chartLabels,
+
+            datasets: [{
+
+                data: chartValues,
+                backgroundColor: chartColors,
+                borderColor: "#FFFFFF",
+                borderWidth: 5,
+                hoverOffset: 5,
+                spacing: 3
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "76%",
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom",
+
+                    labels: {
+
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        padding: 22,
+                        color: "#475569",
+
+                        font: {
+                            size: 12,
+                            weight: "500"
+                        }
+
+                    }
+
+                },
+
+                tooltip: {
+
+                    backgroundColor: "#0F172A",
+                    titleColor: "#FFFFFF",
+                    bodyColor: "#E2E8F0",
+                    padding: 12,
+                    cornerRadius: 8
+
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+<!-- AUTO DISMISS FLASH MESSAGES -->
+
+<script>
+    document.querySelectorAll(".toast-message").forEach(toast => {
+
+        setTimeout(() => {
+
+            toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+            toast.style.opacity = "0";
+            toast.style.transform = "translateY(-10px)";
+
+            setTimeout(() => {
+                toast.remove();
+            }, 400);
+
+        }, 4000);
+
+    });
+</script>
+
+</body>
+</html>

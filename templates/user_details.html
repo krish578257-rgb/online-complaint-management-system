@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Details | OCMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .user-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .user-details-card {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .user-details-card h3 {
+            color: #172554;
+            font-size: 16px;
+            margin: 0 0 20px;
+        }
+
+        .profile-heading {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .profile-avatar-large {
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .profile-heading h2 {
+            margin: 0 0 5px;
+            color: #172554;
+            font-size: 20px;
+        }
+
+        .profile-heading p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .profile-info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+        }
+
+        .profile-info-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-info-row span {
+            color: #64748b;
+        }
+
+        .profile-info-row strong {
+            color: #172554;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .user-complaint-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 30px;
+            padding: 0 9px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .user-complaints-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 750px) {
+            .user-details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-dashboard-body">
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-brand">
+                <img src="{{ url_for('static', filename='images/ocms-logo.png') }}" alt="OCMS">
+                <div>
+                    <h2>OCMS</h2>
+                    <p>ADMIN WORKSPACE</p>
+                </div>
+            </div>
+
+            <div class="admin-nav-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{{ url_for('all_complaints') }}">
+                    <span>▤</span> All Complaints
+                </a>
+
+                <a href="{{ url_for('manage_users') }}" class="active">
+                    <span>♙</span> Manage Users
+                </a>
+
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">
+                        {{ session['admin_name'][0]|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ session['admin_name'] }}</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('admin_logout') }}" class="admin-logout">
+                    <span>↪</span> Logout
+                </a>
+
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div>
+                    <h1>User Details</h1>
+                    <p>View registered user information and complaint history.</p>
+                </div>
+
+                <div class="admin-topbar-right">
+                    <span class="admin-status-dot"></span>
+                    <span>System Active</span>
+                </div>
+
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="toast-container">
+
+                        {% for category, message in messages %}
+
+                            <div class="toast-message toast-{{ category }}">
+
+                                <div class="toast-icon">
+                                    {% if category == 'success' %}✓
+                                    {% elif category == 'error' or category == 'danger' %}!
+                                    {% elif category == 'warning' %}⚠
+                                    {% else %}i{% endif %}
+                                </div>
+
+                                <div class="toast-content">
+                                    <strong>
+                                        {% if category == 'success' %}Success
+                                        {% elif category == 'error' or category == 'danger' %}Error
+                                        {% elif category == 'warning' %}Warning
+                                        {% else %}Notification{% endif %}
+                                    </strong>
+
+                                    <p>{{ message }}</p>
+                                </div>
+
+                                <button type="button"
+                                        class="toast-close"
+                                        aria-label="Close notification"
+                                        onclick="this.parentElement.remove()">×</button>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="complaints-page-heading">
+
+                <div>
+                    <h2>User Profile</h2>
+                    <p>Account information and activity overview.</p>
+                </div>
+
+                <div class="complaints-page-icon">♙</div>
+
+            </section>
+
+            <section class="user-details-grid">
+
+                <div class="user-details-card">
+
+                    <div class="profile-heading">
+
+                        <div class="profile-avatar-large">
+                            {{ user.name[0]|upper }}
+                        </div>
+
+                        <div>
+                            <h2>{{ user.name }}</h2>
+                            <p>Registered OCMS User</p>
+                        </div>
+
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>User ID</span>
+                        <strong>#{{ user.user_id }}</strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Full Name</span>
+                        <strong>{{ user.name }}</strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Email Address</span>
+                        <strong>{{ user.email }}</strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Registered On</span>
+                        <strong>{{ user.created_at }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="user-details-card">
+
+                    <h3>Account Overview</h3>
+
+                    <div class="profile-info-row">
+                        <span>Total Complaints</span>
+                        <strong>
+                            <span class="user-complaint-count">
+                                {{ complaints|length }}
+                            </span>
+                        </strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Pending Complaints</span>
+                        <strong>
+                            {{ complaints|selectattr('status', 'equalto', 'Pending')|list|length }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>In Progress</span>
+                        <strong>
+                            {{ complaints|selectattr('status', 'equalto', 'In Progress')|list|length }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-info-row">
+                        <span>Resolved Complaints</span>
+                        <strong>
+                            {{ complaints|selectattr('status', 'equalto', 'Resolved')|list|length }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="admin-complaints-card">
+
+                <div class="admin-complaints-card-heading user-complaints-heading">
+
+                    <div>
+                        <h3>Complaint History</h3>
+                        <p>All complaints submitted by this user.</p>
+                    </div>
+
+                    <span class="users-count">
+                        {{ complaints|length }} COMPLAINTS
+                    </span>
+
+                </div>
+
+                {% if complaints %}
+
+                    <div class="admin-table-container">
+
+                        <table class="admin-complaints-table">
+
+                            <thead>
+                                <tr>
+                                    <th>COMPLAINT ID</th>
+                                    <th>REFERENCE NUMBER</th>
+                                    <th>TITLE</th>
+                                    <th>CATEGORY</th>
+                                    <th>STATUS</th>
+                                    <th>SUBMITTED ON</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for complaint in complaints %}
+
+                                <tr>
+
+                                    <td>
+                                        <span class="complaint-id">
+                                            #{{ complaint.complaint_id }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ complaint.reference_number or 'N/A' }}
+                                    </td>
+
+                                    <td>{{ complaint.title }}</td>
+
+                                    <td>{{ complaint.category }}</td>
+
+                                    <td>
+                                        <span class="status-badge status-{{ complaint.status|lower|replace(' ', '-') }}">
+                                            {{ complaint.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="complaint-date">
+                                            {{ complaint.created_at }}
+                                        </span>
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="admin-empty-state">
+
+                        <div class="admin-empty-icon">▤</div>
+
+                        <h3>No complaints submitted</h3>
+
+                        <p>This user has not submitted any complaints yet.</p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <div class="admin-back-link">
+                <a href="{{ url_for('manage_users') }}">
+                    ← Back to Manage Users
+                </a>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.querySelectorAll(".toast-message").forEach(toast => {
+
+            setTimeout(() => {
+
+                toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+
+            }, 4000);
+
+        });
+    </script>
+
+</body>
+</html>
